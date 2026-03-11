@@ -25,11 +25,13 @@ from .const import (
     CONF_ASSIST_SESSION_ID,
     CONF_CONTEXT_MAX_CHARS,
     CONF_CONTEXT_STRATEGY,
+    CONF_CONTINUE_CONVERSATION,
     CONF_INCLUDE_EXPOSED_CONTEXT,
     CONF_VOICE_AGENT_ID,
     DEFAULT_ASSIST_SESSION_ID,
     DEFAULT_CONTEXT_MAX_CHARS,
     DEFAULT_CONTEXT_STRATEGY,
+    DEFAULT_CONTINUE_CONVERSATION,
     DEFAULT_INCLUDE_EXPOSED_CONTEXT,
     DATA_MODEL,
     DOMAIN,
@@ -197,9 +199,18 @@ class OpenClawConversationAgent(conversation.AbstractConversationAgent):
         intent_response = intent.IntentResponse(language=user_input.language)
         intent_response.async_set_speech(full_response)
 
+        # Check if continued conversation is enabled and response contains a question
+        continue_conversation_enabled = options.get(
+            CONF_CONTINUE_CONVERSATION, DEFAULT_CONTINUE_CONVERSATION
+        )
+        should_continue = (
+            continue_conversation_enabled and "?" in full_response
+        )
+
         return conversation.ConversationResult(
             response=intent_response,
             conversation_id=conversation_id,
+            continue_conversation=should_continue,
         )
 
     def _resolve_conversation_id(self, user_input: conversation.ConversationInput) -> str:
